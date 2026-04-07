@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h2>App Tính Calo AI (Flask Backend)</h2>
+    <input type="text" id="food" placeholder="Nhập tên món ăn (vd: Phở)">
+    <input type="text" id="ingredients" placeholder="Nguyên liệu (vd: Bánh phở, Bò)">
+    <button onclick="goiApiFlask()">Tính Calo</button>
+    <h3 id="result" style="color: green;"></h3>
+
+    <script>
+        // Production Backend URL (Render.com)
+        const API_BASE_URL = 'https://flask-calo-backend.onrender.com';
+        // For local testing: const API_BASE_URL = 'http://127.0.0.1:5000';
+        
+        function goiApiFlask() {
+            const foodName = document.getElementById('food').value;
+            const ingredients = document.getElementById('ingredients').value.split(',');
+
+            // GÓI API call with configurable URL
+            fetch(`${API_BASE_URL}/api/estimate-calories`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ food_name: foodName, ingredients: ingredients })
+            })
+            .then(response => response.json()) // Nhận Response từ bồi bàn
+            .then(data => {
+                document.getElementById('result').innerText = 
+                    `Kết quả: ${data.food} có khoảng ${data.estimated_calories} calo.`;
+            });
+        }
+    </script>
+</body>
+</html>
