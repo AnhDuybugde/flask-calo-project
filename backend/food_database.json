@@ -1,0 +1,141 @@
+{
+  "foods": {
+    "phở": {
+      "name": "Phở",
+      "calories_per_serving": 380,
+      "ingredients_calories": {
+        "bánh phở": 150,
+        "bò": 120,
+        "gà": 100,
+        "hành": 10,
+        "rau mùi": 5
+      }
+    },
+    "bún chả": {
+      "name": "Bún Chả",
+      "calories_per_serving": 420,
+      "ingredients_calories": {
+        "bún": 200,
+        "chả": 150,
+        "rau sống": 30,
+        "nước mắm": 40
+      }
+    },
+    "cơm tấm": {
+      "name": "Cơm Tấm",
+      "calories_per_serving": 450,
+      "ingredients_calories": {
+        "cơm": 200,
+        "sườn": 150,
+        "bì": 80,
+        "trứng ốp la": 100,
+        "dưa leo": 20
+      }
+    },
+    "bánh mì": {
+      "name": "Bánh Mì Kẹp",
+      "calories_per_serving": 280,
+      "ingredients_calories": {
+        "bánh mì": 150,
+        "thịt heo": 80,
+        "rau": 15,
+        "bơ": 35
+      }
+    },
+    "gỏi cuốn": {
+      "name": "Gỏi Cuốn",
+      "calories_per_serving": 180,
+      "ingredients_calories": {
+        "bánh tráng": 40,
+        "tôm": 60,
+        "thịt": 50,
+        "rau": 20,
+        "bún": 10
+      }
+    },
+    "bánh xèo": {
+      "name": "Bánh Xèo",
+      "calories_per_serving": 350,
+      "ingredients_calories": {
+        "bột": 120,
+        "tôm": 60,
+        "thịt": 70,
+        "dưa leo_xeo": 25,
+        "nước mắm": 75
+      }
+    },
+    "hủ tiếu": {
+      "name": "Hủ Tiếu",
+      "calories_per_serving": 320,
+      "ingredients_calories": {
+        "hủ tiếu": 180,
+        "thịt": 80,
+        "tôm": 40,
+        "hành": 20
+      }
+    },
+    "miến gà": {
+      "name": "Miến Gà",
+      "calories_per_serving": 290,
+      "ingredients_calories": {
+        "miến": 120,
+        "gà": 120,
+        "nấm": 30,
+        "cà rốt": 20
+      }
+    },
+    "lẩu thái": {
+      "name": "Lẩu Thái",
+      "calories_per_serving": 380,
+      "ingredients_calories": {
+        "nước lẩu": 100,
+        "thủy hải sản": 150,
+        "rau": 80,
+        "mì": 50
+      }
+    },
+    "bún đậu mắm tôm": {
+      "name": "Bún Đậu Mắm Tôm",
+      "calories_per_serving": 400,
+      "ingredients_calories": {
+        "bún": 150,
+        "đậu": 120,
+        "mắm tôm": 80,
+        "thịt luộc": 50
+      }
+    }
+  },
+  "ingredients": {
+    "bánh phở": 150,
+    "bò": 120,
+    "gà": 100,
+    "hành": 10,
+    "rau mùi": 5,
+    "bún": 200,
+    "chả": 150,
+    "rau sống": 30,
+    "nước mắm": 40,
+    "cơm": 200,
+    "sườn": 150,
+    "bì": 80,
+    "trứng ốp la": 100,
+    "dưa leo": 20,
+    "bánh mì": 150,
+    "thịt heo": 80,
+    "rau": 15,
+    "bơ": 35,
+    "bánh tráng": 40,
+    "tôm": 60,
+    "thịt": 50,
+    "bột": 120,
+    "dưa leo_xeo": 25,
+    "hủ tiếu": 180,
+    "nấm": 30,
+    "cà rốt": 20,
+    "nước lẩu": 100,
+    "thủy hải sản": 150,
+    "đậu": 120,
+    "mắm tôm": 80,
+    "thịt luộc": 50
+  }
+}

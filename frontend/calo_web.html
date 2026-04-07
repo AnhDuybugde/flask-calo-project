@@ -1,33 +1,392 @@
 <!DOCTYPE html>
-<html>
-<body>
-    <h2>App Tính Calo AI (Flask Backend)</h2>
-    <input type="text" id="food" placeholder="Nhập tên món ăn (vd: Phở)">
-    <input type="text" id="ingredients" placeholder="Nguyên liệu (vd: Bánh phở, Bò)">
-    <button onclick="goiApiFlask()">Tính Calo</button>
-    <h3 id="result" style="color: green;"></h3>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Tính Calo AI - Món Ăn Việt Nam</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #f7931e;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --dark-color: #2c3e50;
+            --light-bg: #f8f9fa;
+        }
 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            padding: 40px 30px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .result-section {
+            padding: 0 30px 30px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .calories-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .food-name {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .ingredients-list {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .ingredient-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin: 3px;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .food-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .food-suggestion {
+            background: var(--light-bg);
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .food-suggestion:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .api-info {
+            background: #e7f3ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header-section">
+            <h1><i class="fas fa-fire"></i> App Tính Calo AI</h1>
+            <p>Hệ thống tính toán calo thông minh cho món ăn Việt Nam</p>
+        </div>
+
+        <div class="form-section">
+            <form id="caloForm">
+                <div class="mb-4">
+                    <label for="food" class="form-label">
+                        <i class="fas fa-utensils"></i> Tên món ăn
+                    </label>
+                    <input type="text" class="form-control" id="food" 
+                           placeholder="Nhập tên món ăn (ví dụ: Phở, Bún chả, Cơm tấm...)" 
+                           list="foodSuggestions">
+                    <datalist id="foodSuggestions"></datalist>
+                    
+                    <div class="food-suggestions" id="quickFoods">
+                        <div class="food-suggestion" onclick="selectFood('Phở')">🍜 Phở</div>
+                        <div class="food-suggestion" onclick="selectFood('Bún chả')">🍜 Bún chả</div>
+                        <div class="food-suggestion" onclick="selectFood('Cơm tấm')">🍚 Cơm tấm</div>
+                        <div class="food-suggestion" onclick="selectFood('Bánh mì')">🥖 Bánh mì</div>
+                        <div class="food-suggestion" onclick="selectFood('Gỏi cuốn')">🥬 Gỏi cuốn</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="ingredients" class="form-label">
+                        <i class="fas fa-carrot"></i> Nguyên liệu (tùy chọn)
+                    </label>
+                    <textarea class="form-control" id="ingredients" rows="3" 
+                              placeholder="Nhập nguyên liệu, cách nhau bằng dấu phẩy (ví dụ: bò, hành, rau mùi)"></textarea>
+                    <small class="form-text text-muted">
+                        <i class="fas fa-info-circle"></i> 
+                        Việc cung cấp nguyên liệu sẽ giúp tính toán chính xác hơn
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-calculate">
+                    <i class="fas fa-calculator"></i> Tính Calo
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Đang tính toán calo...</p>
+            </div>
+
+            <div class="result-section">
+                <div class="result-card" id="resultCard">
+                    <div class="food-name" id="foodName"></div>
+                    <div class="calories-display" id="caloriesDisplay"></div>
+                    <div class="ingredients-list" id="ingredientsList"></div>
+                </div>
+            </div>
+
+            <div class="api-info">
+                <h6><i class="fas fa-server"></i> Thông tin API</h6>
+                <p class="mb-0">
+                    <strong>Backend:</strong> <span id="apiStatus">Đang kết nối...</span><br>
+                    <strong>Database:</strong> <span id="dbStatus">Đang tải...</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Production Backend URL (Render.com)
         const API_BASE_URL = 'https://flask-calo-backend.onrender.com';
         // For local testing: const API_BASE_URL = 'http://127.0.0.1:5000';
         
-        function goiApiFlask() {
-            const foodName = document.getElementById('food').value;
-            const ingredients = document.getElementById('ingredients').value.split(',');
+        let availableFoods = [];
+        let availableIngredients = [];
 
-            // GÓI API call with configurable URL
-            fetch(`${API_BASE_URL}/api/estimate-calories`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ food_name: foodName, ingredients: ingredients })
-            })
-            .then(response => response.json()) // Nhận Response từ bồi bàn
-            .then(data => {
-                document.getElementById('result').innerText = 
-                    `Kết quả: ${data.food} có khoảng ${data.estimated_calories} calo.`;
+        // Load data from API
+        async function loadApiData() {
+            try {
+                // Load foods
+                const foodsResponse = await fetch(`${API_BASE_URL}/api/foods`);
+                if (foodsResponse.ok) {
+                    const foodsData = await foodsResponse.json();
+                    availableFoods = foodsData.foods;
+                    updateFoodSuggestions();
+                }
+
+                // Load ingredients
+                const ingredientsResponse = await fetch(`${API_BASE_URL}/api/ingredients`);
+                if (ingredientsResponse.ok) {
+                    const ingredientsData = await ingredientsResponse.json();
+                    availableIngredients = ingredientsData.ingredients;
+                }
+
+                // Check API health
+                const healthResponse = await fetch(`${API_BASE_URL}/api/health`);
+                if (healthResponse.ok) {
+                    document.getElementById('apiStatus').textContent = 'Đã kết nối';
+                    document.getElementById('apiStatus').className = 'text-success';
+                    document.getElementById('dbStatus').textContent = `${availableFoods.length} món ăn, ${availableIngredients.length} nguyên liệu`;
+                    document.getElementById('dbStatus').className = 'text-success';
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').textContent = 'Kết nối thất bại';
+                document.getElementById('apiStatus').className = 'text-danger';
+                console.error('API Error:', error);
+            }
+        }
+
+        function updateFoodSuggestions() {
+            const datalist = document.getElementById('foodSuggestions');
+            datalist.innerHTML = '';
+            availableFoods.forEach(food => {
+                const option = document.createElement('option');
+                option.value = food.name;
+                datalist.appendChild(option);
             });
         }
+
+        function selectFood(foodName) {
+            document.getElementById('food').value = foodName;
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultCard').classList.remove('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        function showResult(data) {
+            document.getElementById('foodName').textContent = `🍽️ ${data.food}`;
+            document.getElementById('caloriesDisplay').textContent = `${data.estimated_calories} calo`;
+            
+            const ingredientsList = document.getElementById('ingredientsList');
+            if (data.ingredients_used && data.ingredients_used.length > 0) {
+                ingredientsList.innerHTML = `
+                    <h6><i class="fas fa-list"></i> Nguyên liệu đã sử dụng:</h6>
+                    ${data.ingredients_used.map(ing => `<span class="ingredient-tag">${ing}</span>`).join('')}
+                `;
+            } else {
+                ingredientsList.innerHTML = '<p><i class="fas fa-info-circle"></i> Tính toán dựa trên món ăn tiêu chuẩn</p>';
+            }
+
+            document.getElementById('resultCard').classList.add('show');
+        }
+
+        // Form submission
+        document.getElementById('caloForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const foodName = document.getElementById('food').value.trim();
+            const ingredientsText = document.getElementById('ingredients').value.trim();
+            
+            if (!foodName) {
+                alert('Vui lòng nhập tên món ăn!');
+                return;
+            }
+
+            const ingredients = ingredientsText ? 
+                ingredientsText.split(',').map(item => item.trim()).filter(item => item) : [];
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/estimate-calories`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        food_name: foodName, 
+                        ingredients: ingredients 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(data);
+                } else {
+                    alert(`Lỗi: ${data.error || 'Không thể tính toán calo'}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Lỗi kết nối đến server. Vui lòng thử lại!');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', loadApiData);
     </script>
 </body>
 </html>
